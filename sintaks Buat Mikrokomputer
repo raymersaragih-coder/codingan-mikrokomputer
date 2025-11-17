@@ -1,0 +1,49 @@
+/*
+ * Proyek Termostat ATtiny85 dengan LM35
+ * - Sensor: LM35
+ * - Output: LED + Buzzer PASIF
+ * - Logika: Nyala jika > 35°C
+ */ 
+
+// Tentukan pin yang kita gunakan
+const int sensorPin = A3; // PB3 (Pin 3 pada ATtiny85)
+const int ledPin = 0;     // PB0 (Pin 5 pada ATtiny85)
+const int buzzerPin = 4 ;  // PB1 (Pin 6 pada ATtiny85)
+
+// Batas suhu (dalam Celcius)
+const float thresholdTemp = 35.0;
+const int nadaBuzzer = 1000; // Frekuensi nada (Hz)
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT); // Atur pin buzzer sebagai output
+  pinMode(sensorPin, INPUT);
+  
+  // Gunakan referensi tegangan internal 1.1V untuk ADC
+  analogReference(INTERNAL1V1); 
+}
+
+void loop() {
+  // 1. Baca nilai analog dari LM35
+  int adcValue = analogRead(sensorPin);
+
+  // 2. Konversi ADC ke tegangan (mV)
+  float voltage_mV = (adcValue / 1023.0) * 1100.0;
+
+  // 3. Konversi tegangan ke Suhu Celcius
+  float temperatureC = voltage_mV / 10.0;
+
+  // 4. Logika Kontrol
+  if (temperatureC > thresholdTemp) {
+    // Jika suhu di ATAS 35°C
+    digitalWrite(ledPin, HIGH);     // Nyalakan LED
+    tone(buzzerPin, nadaBuzzer); // Nyalakan Buzzer dgn nada
+  } else {
+    // Jika suhu 35°C atau DI BAWAHNYA
+    digitalWrite(ledPin, LOW); // Matikan LED
+    noTone(buzzerPin);         // Matikan Buzzer
+  }
+
+  // Beri jeda sedikit
+  delay(500); 
+}
